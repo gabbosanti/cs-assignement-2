@@ -15,7 +15,7 @@ public class NBodySimulationExecutor {
 
     private List<Body> bodies;
     private double vt;
-	private double dt;
+	private final double dt = 0.001;
 
 	public NBodySimulationExecutor(int nBodies) {
         this.executor = Executors.newFixedThreadPool(
@@ -57,7 +57,6 @@ public class NBodySimulationExecutor {
 
 		/* init virtual time */
 		vt = 0;
-		dt = 0.001;
 
 		long iter = 0;
 
