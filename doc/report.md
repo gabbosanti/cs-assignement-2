@@ -38,7 +38,7 @@ Un task è un'unità di lavoro indipendente. Dalla divisione dei corpi si ricava
 
 Queste operazioni formano un solo task perché non sono indipendenti: ognuna usa il risultato della precedente, che non serve a nessun altro corpo. Separarle aggiungerebbe solo coordinamento, senza aumentare il parallelismo.
 
-L'aggiornamento della posizione è invece un task distinto, perché non può seguire subito `A(i)`: deve aspettare gli `A` di tutti i corpi.
+L'aggiornamento della posizione è invece un task distinto: anche `B(i)` dipende da `A(i)`, ma non può seguirlo subito: deve aspettare gli A di tutti i corpi.
 
 ### 1.4 Dipendenze
 
@@ -88,7 +88,182 @@ Il design deve quindi garantire che:
 
 ## 2. Design e architettura
 
-*Da completare.*
+L'architettura è composta da **componenti attivi** (i thread, che svolgono i task) che interagiscono solo tramite **componenti passivi** (i monitor e lo stato condiviso).
+
+Le versioni sono tre:
+
+| Versione | Componenti attivi | Coordinamento | Package (in `sisco.ass02`) |
+|---|---|---|---|
+| Multithreaded | thread creati dal programma | monitor `Barrier` | `n_body_par` |
+| Task-based | thread di un pool | `invokeAll` dell'Executor | `n_body_seq.controller` |
+| Con GUI | come la multithreaded, più il thread della GUI | monitor `Barrier` e `Controller` | `n_body_par` |
+
+### 2.1 Versione multithreaded: struttura
+
+Si adotta un'architettura **master-workers**:
+
+```mermaid
+flowchart TB
+    M(["Master"])
+    W1(["Worker 1"])
+    WK(["Worker K"])
+    FC["forcesComputed<br/>monitor Barrier"]
+    SC["stepCompleted<br/>monitor Barrier"]
+    ST[("SimulationState<br/>corpi, dt, vt")]
+    M -->|"crea, avvia, attende"| W1 & WK
+    W1 & WK -->|hitAndWaitAll| FC
+    W1 & WK -->|hitAndWaitAll| SC
+    W1 & WK -->|"legge e scrive"| ST
+    SC -->|"avanza vt"| ST
+```
+
+*Arrotondati: componenti attivi. Rettangoli e cilindro: componenti passivi.*
+
+| Componente | Tipo | Ruolo |
+|---|---|---|
+| `Master` | attivo (è il thread chiamante) | crea lo stato e le barriere, divide i corpi, avvia i worker e ne attende la fine |
+| `Worker` | attivo (`K` thread) | esegue i task A e B sui propri corpi, per tutti gli step |
+| `Barrier` | passivo, monitor | fa attendere i worker finché non sono arrivati tutti |
+| `SimulationState` | passivo, non sincronizzato | contiene i corpi, `dt` e il tempo virtuale |
+
+**Assegnazione dei task.** Ogni worker riceve un blocco contiguo di corpi, fisso per tutta la simulazione. I blocchi differiscono al massimo di un corpo, quindi il carico è bilanciato. Di default `K` è il numero di core.
+
+**Thread persistenti.** I worker sono creati una volta sola e riusati per tutti gli step, così il costo di creazione non si ripete.
+
+**Stato senza lock.** `SimulationState` non è un monitor per scelta: ogni worker scrive solo i propri corpi, e le barriere impediscono che qualcuno legga una posizione mentre viene modificata. Un lock sui corpi aggiungerebbe solo attese. Il lock interno della barriera garantisce anche che, dopo il rilascio, ogni worker veda le scritture degli altri.
+
+### 2.2 Il monitor `Barrier`
+
+È una barriera **ciclica**, realizzata con un `ReentrantLock` e una `Condition`. Ha una sola operazione, `hitAndWaitAll()`:
+
+- chi non è l'ultimo ad arrivare si mette in attesa;
+- **l'ultimo arrivato** esegue un'eventuale azione, poi riarma la barriera e risveglia tutti.
+
+Lo stato interno comprende il numero di arrivati (`count`) e il numero del ciclo corrente (`generation`). L'attesa è in un ciclo `while` che controlla se la propria generazione è terminata. Questo protegge dai risvegli spuri e da un worker veloce che rientra nella barriera prima che gli altri ne siano usciti.
+
+### 2.3 Versione multithreaded: comportamento
+
+Ogni worker ripete per `M` step:
+
+```
+A sui propri corpi            aggiorna le velocità
+forcesComputed.hitAndWaitAll()
+B sui propri corpi            aggiorna le posizioni
+stepCompleted.hitAndWaitAll() l'ultimo arrivato esegue C (vt = vt + dt)
+```
+
+Le due barriere realizzano i due punti di attesa individuati nell'analisi:
+
+| Requisito dell'analisi | Come è garantito |
+|---|---|
+| nessuna posizione cambia finché le forze non sono tutte calcolate | barriera `forcesComputed`, tra A e B |
+| nessuno step inizia prima che il precedente sia concluso | barriera `stepCompleted`, dopo B |
+| il tempo avanza una sola volta per step | C è l'azione di `stepCompleted`: la esegue solo l'ultimo arrivato, mentre gli altri sono fermi |
+| terminazione senza deadlock | tutti i worker eseguono lo stesso numero di step, quindi passano lo stesso numero di volte dalle barriere |
+
+### 2.4 Versione task-based
+
+`NBodySimulationExecutor` usa l'Executor Framework. Cambia il modo in cui i task vengono assegnati ai thread:
+
+- i task dell'analisi diventano oggetti: un `UpdateVelocityTask` per ogni `A(i)` e un `UpdatePositionTask` per ogni `B(i)`. Sono creati una volta e riusati a ogni step;
+- li esegue un pool di dimensione fissa, con un thread in più rispetto al numero di core;
+- a ogni step il thread principale chiama `invokeAll` prima su tutti gli A, poi su tutti i B, e infine avanza il tempo.
+
+`invokeAll` ritorna solo quando tutti i task sono terminati, quindi svolge il ruolo della barriera e non servono altri monitor.
+
+| | Multithreaded | Task-based |
+|---|---|---|
+| Unità assegnata a un thread | un blocco di corpi | un singolo corpo |
+| Assegnazione | statica, decisa all'inizio | dinamica: un thread libero prende il prossimo task |
+| Vantaggio | poca gestione | il carico si bilancia da solo |
+| Svantaggio | tutti aspettano il worker più lento | più gestione: `2N` task per step |
+
+### 2.5 Versione con GUI
+
+Estende la versione multithreaded con il task D e i comandi dell'utente. Si aggiungono:
+
+| Componente | Tipo | Ruolo |
+|---|---|---|
+| thread della GUI (*Event Dispatch Thread*) | attivo | disegna i corpi e riceve i comandi |
+| `Controller` | passivo, monitor | riceve i comandi dalla GUI e li rende visibili ai worker |
+| `stepStarted` | passivo, monitor `Barrier` | punto in cui i worker decidono insieme se iniziare lo step |
+
+```mermaid
+flowchart LR
+    EDT(["Thread GUI"]) -->|"togglePause, step, stop"| CT["Controller<br/>monitor"]
+    SS["stepStarted<br/>monitor Barrier"] -->|awaitNextStep| CT
+    W(["Worker 1 … K"]) -->|hitAndWaitAll| SS
+    W -->|hitAndWaitAll| SC["stepCompleted<br/>monitor Barrier"]
+    SC -->|"copia dello stato"| V["SimulationView"]
+    V -->|aggiornamento| EDT
+```
+
+**Comandi.** La simulazione parte all'avvio del programma. Poi si può sospendere e riprendere, eseguire un solo step o fermare definitivamente. I comandi hanno effetto solo **tra uno step e l'altro**, quindi lo stato mostrato è sempre completo.
+
+- L'ultimo worker che arriva a `stepStarted` chiama `awaitNextStep()`. Se la simulazione è in pausa aspetta lì, e con lui tutti gli altri.
+- La decisione di proseguire o terminare viene presa una volta sola per step e letta da tutti. Così, se arriva uno stop, nessun worker prosegue da solo restando bloccato su una barriera.
+
+**Visualizzazione.** D viene eseguito dopo C, sempre nell'azione di `stepCompleted`. Alla GUI si passa una **copia** dei corpi, così può ridisegnarli mentre i worker proseguono. Ogni step viene visualizzato: il worker attende che la GUI abbia ricevuto i nuovi dati, accettando un rallentamento.
+
+**Reattività.** Il thread della GUI non esegue calcoli e non passa mai dalle barriere, quindi resta reattivo anche quando la simulazione è in pausa.
+
+### 2.6 Modello FSP
+
+Il modello descrive il comportamento della versione multithreaded senza GUI. È nel file [`n_body_par.lts`](n_body_par.lts); qui se ne riporta la parte principale, con `K = 2` worker e `M = 2` step.
+
+```
+BARRIER = B[0][0],
+B[c:C][g:G] = (
+      when (c < K-1)  arrive[w:W][g] -> B[c+1][g]
+    | when (c == K-1) arrive[w:W][g] -> action -> B[0][1-g]
+    | pass[w:W][1-g] -> B[c][g]
+    | when (c == 0) dispose -> END
+).
+
+WORKER(I=0) = (start[I] -> STEP[0]),
+STEP[s:S] = if (s < M)
+    then ( compute_vel[I]
+           -> fc.arrive[I][g:G] -> fc.pass[I][g]
+           -> update_pos[I]
+           -> sc.arrive[I][h:G] -> sc.pass[I][h]
+           -> STEP[s+1] )
+    else ( join[I] -> END ).
+
+MASTER = (create_bodies -> START[0]),
+START[k:0..K] = if (k < K) then (start[k] -> START[k+1]) else JOIN[0],
+JOIN[k:0..K]  = if (k < K) then (join[k]  -> JOIN[k+1])  else (sim_done -> END).
+
+||N_BODY = ( MASTER
+          || forall [i:W] WORKER(i)
+          || fc:BARRIER /{sim_done/fc.dispose}
+          || sc:BARRIER /{advance_time/sc.action, sim_done/sc.dispose}
+          ) \ {fc.action}.
+```
+
+| Nel modello | Nel programma |
+|---|---|
+| `compute_vel`, `update_pos` | task A e B sul blocco di corpi di un worker |
+| `advance_time` | task C |
+| `fc`, `sc` | barriere `forcesComputed` e `stepCompleted` |
+| `arrive` | ingresso in `hitAndWaitAll()` |
+| `pass` | uscita da `hitAndWaitAll()` |
+
+I dati non sono modellati: interessa solo l'ordine delle azioni. La generazione assume solo i valori 0 e 1, sufficienti a distinguere un ciclo dal successivo.
+
+**Proprietà di correttezza**, controllate con LTSA:
+
+| Proprietà | Tipo | Significato | Esito |
+|---|---|---|---|
+| assenza di deadlock | safety | i thread non restano bloccati | verificata |
+| `PHASE_ORDER` | safety | in ogni step: tutti gli A, poi tutti i B, poi un solo C | verificata |
+| `VT_FINAL` | safety | il tempo avanza esattamente `M` volte prima della fine | verificata |
+| `NO_PHASE_OVERLAP` | safety | nessun worker è in B mentre un altro è in A | verificata (*) |
+| `TERMINATION` | liveness | la simulazione prima o poi termina | verificata |
+| `STEP_PROGRESS` | liveness | a ogni A segue prima o poi il B dello stesso worker | verificata |
+
+Gli esiti sono gli stessi con `K = 3` e `M = 3`. Come controprova, togliendo dal modello la barriera `fc`, LTSA segnala la violazione di `PHASE_ORDER` e `NO_PHASE_OVERLAP`: un worker passa a B prima che l'altro abbia eseguito A.
+
+(*) Per questa proprietà LTSA mostra una *trace to DEADLOCK* che arriva fino a `sim_done`. Non è una violazione: è la normale fine del programma, che in questo controllo non viene riconosciuta come terminazione. Il controllo di safety sul sistema non segnala infatti alcun deadlock.
 
 ## 3. Test di performance
 
