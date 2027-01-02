@@ -205,6 +205,8 @@ flowchart LR
 
 **Visualizzazione.** D viene eseguito dopo C, sempre nell'azione di `stepCompleted`. Alla GUI si passa una **copia** dei corpi, così può ridisegnarli mentre i worker proseguono. Ogni step viene visualizzato: il worker attende che la GUI abbia ricevuto i nuovi dati, accettando un rallentamento.
 
+**Dipendenze.** La vista conosce solo l'interfaccia `SimulationControls`, che elenca i comandi disponibili; `Controller` la implementa. Così la vista non dipende dalla versione concorrente che la usa.
+
 **Reattività.** Il thread della GUI non esegue calcoli e non passa mai dalle barriere, quindi resta reattivo anche quando la simulazione è in pausa.
 
 ### 2.6 Modello FSP

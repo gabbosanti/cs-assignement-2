@@ -1,6 +1,12 @@
 package sisco.ass02.n_body_monitor.sync;
 
-public class Controller{
+import sisco.ass02.view.SimulationControls;
+
+/**
+ * Monitor tra la GUI e i worker: riceve i comandi dell'utente (SimulationControls)
+ * e stabilisce, a ogni inizio step, se la simulazione può proseguire.
+ */
+public class Controller implements SimulationControls {
 
     private boolean paused;
     private boolean stopped;
@@ -16,6 +22,7 @@ public class Controller{
     // mentre alcuni worker stanno ancora uscendo dalla barriera.
     private boolean stepAllowed;
 
+    @Override
     public synchronized void togglePause(){
         if (stopped) return;
         paused = !paused;
@@ -23,10 +30,12 @@ public class Controller{
         notifyAll();
     }
 
+    @Override
     public synchronized boolean getPaused(){
         return this.paused;
     }
 
+    @Override
     public synchronized void step() {
         if (stopped) return;
         paused = true;
@@ -34,6 +43,7 @@ public class Controller{
         notifyAll();
     }
 
+    @Override
     public synchronized void stop() {
         stopped = true;
         notifyAll();

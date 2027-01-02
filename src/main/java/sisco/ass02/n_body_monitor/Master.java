@@ -28,7 +28,9 @@ public class Master {
     private final int nWorkers;
     private final long seed;
 
+    /** Vista e controller della versione con GUI: null se non presenti. */
     private SimulationView view;
+    private Controller controller;
 
     private SimulationState state;
     private long elapsedNanos;
@@ -38,7 +40,8 @@ public class Master {
      * @param nSteps   numero di step M (>= 0)
      * @param nWorkers numero di worker K richiesti (>= 1); se K > N si usano N worker
      * @param seed     seme del generatore casuale: stesso seme, stessi corpi iniziali
-     * @param view     vista per la GUI
+     * @param view     vista per la GUI, null se assente
+     * @param controller monitor dei comandi della GUI, null se assente
      */
     public Master(int nBodies, long nSteps, int nWorkers, long seed) {
         if (nBodies < 1 || nSteps < 0 || nWorkers < 1) {
@@ -52,7 +55,8 @@ public class Master {
         this.seed = seed;
     }
 
-    public Master(int nBodies, long nSteps, int nWorkers, long seed, SimulationView view) {
+    public Master(int nBodies, long nSteps, int nWorkers, long seed,
+                  SimulationView view, Controller controller) {
         if (nBodies < 1 || nSteps < 0 || nWorkers < 1) {
             throw new IllegalArgumentException("parametri non validi: N >= 1, M >= 0, K >= 1");
         }
@@ -63,6 +67,7 @@ public class Master {
         this.nWorkers = Math.min(nWorkers, nBodies);
         this.seed = seed;
         this.view = view;
+        this.controller = controller;
     }
 
     /**
@@ -78,14 +83,10 @@ public class Master {
         }
 
         // 2-3. Barriere dimensionate su K; solo quella di fine step avanza vt.
-        //aggiunta del controller per la GUI
+        // Con la GUI si aggiunge la barriera di inizio step, che attende i comandi.
         Barrier forcesComputed = new Barrier(nWorkers);
-        Controller controller = null;
         Barrier stepStarted = null;
 
-        if (view != null) {
-            controller = view.getController();
-        }
         if (controller != null) {
             stepStarted = new Barrier(nWorkers, controller::awaitNextStep);
         }

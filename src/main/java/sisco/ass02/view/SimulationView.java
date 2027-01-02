@@ -2,7 +2,6 @@ package sisco.ass02.view;
 
 import sisco.ass02.model.Body;
 import sisco.ass02.model.P2d;
-import sisco.ass02.n_body_monitor.sync.Controller;
 
 import java.awt.BorderLayout;
 import java.awt.Graphics;
@@ -25,15 +24,13 @@ public class SimulationView {
 	private VisualiserFrame frame;
     private long nFramesRendered;
     private long startTime;
-    private final Controller controller;
 
     public SimulationView(int w, int h){
         this(w, h, null);
     }
 
-    public SimulationView(int w, int h, Controller controller){
-        this.controller = controller;
-        Runnable createFrame = () -> frame = new VisualiserFrame(w, h, controller);
+    public SimulationView(int w, int h, SimulationControls controls){
+        Runnable createFrame = () -> frame = new VisualiserFrame(w, h, controls);
         if (SwingUtilities.isEventDispatchThread()) {
             createFrame.run();
         } else {
@@ -48,10 +45,6 @@ public class SimulationView {
         }
     }
 
-    public Controller getController() {
-        return controller;
-    }
-    
     public void init() {
     	startTime = System.currentTimeMillis();
     	nFramesRendered = 0;	
@@ -72,7 +65,7 @@ public class SimulationView {
             this(w, h, null);
         }
 
-        public VisualiserFrame(int w, int h, Controller controller){
+        public VisualiserFrame(int w, int h, SimulationControls controls){
             setTitle("Bodies Simulation");
             setSize(w,h);
             setResizable(false);
@@ -80,22 +73,22 @@ public class SimulationView {
             getContentPane().add(panel, BorderLayout.CENTER);
             setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
             Runnable close = () -> {
-                if (controller != null) controller.stop();
+                if (controls != null) controls.stop();
                 dispose();
             };
-            if (controller != null) {
-                JButton pause = new JButton(controller.getPaused() ? "Riprendi (Space)" : "Pausa (Space)");
+            if (controls != null) {
+                JButton pause = new JButton(controls.getPaused() ? "Riprendi (Space)" : "Pausa (Space)");
                 Action togglePause = new AbstractAction() {
                     @Override
                     public void actionPerformed(ActionEvent e) {
-                        controller.togglePause();
-                        pause.setText(controller.getPaused() ? "Riprendi (Space)" : "Pausa (Space)");
+                        controls.togglePause();
+                        pause.setText(controls.getPaused() ? "Riprendi (Space)" : "Pausa (Space)");
                     }
                 };
                 Action step = new AbstractAction("Step (Right)") {
                     @Override
                     public void actionPerformed(ActionEvent e) {
-                        controller.step();
+                        controls.step();
                         pause.setText("Riprendi (Space)");
                     }
                 };
@@ -107,11 +100,11 @@ public class SimulationView {
                 JButton stopButton = new JButton("Chiudi (Q)");
                 stopButton.setFocusable(false);
                 stopButton.addActionListener(e -> close.run());
-                JPanel controls = new JPanel();
-                controls.add(pause);
-                controls.add(stepButton);
-                controls.add(stopButton);
-                getContentPane().add(controls, BorderLayout.SOUTH);
+                JPanel buttons = new JPanel();
+                buttons.add(pause);
+                buttons.add(stepButton);
+                buttons.add(stopButton);
+                getContentPane().add(buttons, BorderLayout.SOUTH);
                 panel.bindKey("SPACE", "pause", togglePause);
                 panel.bindKey("RIGHT", "step", step);
             }

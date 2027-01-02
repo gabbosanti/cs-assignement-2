@@ -28,9 +28,10 @@ public class SimulationMain {
                 : Runtime.getRuntime().availableProcessors();
         long seed = params.size() > 3 ? Long.parseLong(params.get(3)) : 42;
 
-        // Senza GUI la vista è null: il Master non crea né controller né barriera di inizio step.
-        SimulationView view = gui ? new SimulationView(620, 620, new Controller()) : null;
-        Master master = new Master(nBodies, nSteps, nWorkers, seed, view);
+        // Senza GUI vista e controller sono null: il Master non crea la barriera di inizio step.
+        Controller controller = gui ? new Controller() : null;
+        SimulationView view = gui ? new SimulationView(620, 620, controller) : null;
+        Master master = new Master(nBodies, nSteps, nWorkers, seed, view, controller);
 
         log("Avvio simulazione: " + nBodies + " corpi, " + nSteps + " step, "
                 + master.getNumWorkers() + " worker...");
