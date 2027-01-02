@@ -1,9 +1,9 @@
 package sisco.ass02.n_body_jpf;
 
-import sisco.ass02.n_body_par.sync.Barrier;
+import sisco.ass02.n_body_monitor.sync.Barrier;
 
 /**
- * Worker della versione semplificata: stesso ciclo di n_body_par.Worker
+ * Worker della versione semplificata: stesso ciclo di n_body_monitor.Worker
  * (fase A, barriera, fase B, barriera), con il calcolo fisico sostituito da
  * aritmetica intera e con asserzioni esplicite sull'ordine delle fasi.
  *

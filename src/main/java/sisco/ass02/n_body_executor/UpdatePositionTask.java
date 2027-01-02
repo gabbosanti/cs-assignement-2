@@ -1,5 +1,6 @@
-package sisco.ass02.n_body_seq.model;
+package sisco.ass02.n_body_executor;
 
+import sisco.ass02.model.Body;
 import java.util.concurrent.Callable;
 
 public class UpdatePositionTask implements Callable<Void> {

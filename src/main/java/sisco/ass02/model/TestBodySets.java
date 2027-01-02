@@ -1,4 +1,4 @@
-package sisco.ass02.n_body_seq.model;
+package sisco.ass02.model;
 
 import java.util.ArrayList;
 

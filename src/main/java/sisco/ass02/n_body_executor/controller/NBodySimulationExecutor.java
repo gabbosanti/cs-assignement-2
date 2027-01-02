@@ -1,22 +1,15 @@
-package sisco.ass02.n_body_seq.controller;
+package sisco.ass02.n_body_executor.controller;
+
+import sisco.ass02.model.*;
+import sisco.ass02.n_body_executor.UpdatePositionTask;
+import sisco.ass02.n_body_executor.UpdateVelocityTask;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
 
-import sisco.ass02.n_body_seq.model.Body;
-import sisco.ass02.n_body_seq.model.P2d;
-import sisco.ass02.n_body_seq.model.UpdatePositionTask;
-import sisco.ass02.n_body_seq.model.UpdateVelocityTask;
-import sisco.ass02.n_body_seq.model.V2d;
-import sisco.ass02.n_body_seq.view.SimulationView;
-
-
-public class NBodySimulationExecutorGUI {
+public class NBodySimulationExecutor {
 
 	private final ExecutorService executor;
     private final List<Callable<Void>> velocityTask;
@@ -26,14 +19,11 @@ public class NBodySimulationExecutorGUI {
     private double vt;
 	private final double dt = 0.001;
 
-	private Optional<SimulationView> view;
-
-	public NBodySimulationExecutorGUI(int nBodies, SimulationView view) {
+	public NBodySimulationExecutor(int nBodies) {
         this.executor = Executors.newFixedThreadPool(
                Runtime.getRuntime().availableProcessors() + 1);
         this.velocityTask = new ArrayList<>(nBodies);
         this.positionTasks = new ArrayList<>(nBodies);
-		this.view = Optional.of(view);
     }
 
 	public void initRandom(int nBodies) {
@@ -84,7 +74,6 @@ public class NBodySimulationExecutorGUI {
 
 			  vt += dt;
 			  iter++;
-			  view.get().display(bodies, vt, iter);
             }
         } finally {
             executor.shutdown();

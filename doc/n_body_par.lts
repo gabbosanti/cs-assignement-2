@@ -1,6 +1,6 @@
 /* =====================================================================
  * Modello FSP (approssimato) della versione concorrente a thread
- * della simulazione N-Body: package sisco.ass02.n_body_par
+ * della simulazione N-Body: package sisco.ass02.n_body_monitor
  *
  * Corrispondenza con il codice Java:
  *   MASTER   -> Master.execute()      (crea lo stato, start() e join() dei worker)

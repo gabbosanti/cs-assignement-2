@@ -65,7 +65,7 @@ rm -rf "$CLASSES"
 mkdir -p "$CLASSES"
 "$JAVA11_HOME/bin/javac" --release 11 -d "$CLASSES" \
     src/main/java/sisco/ass02/n_body_jpf/*.java \
-    src/main/java/sisco/ass02/n_body_par/sync/Barrier.java
+    src/main/java/sisco/ass02/n_body_monitor/sync/Barrier.java
 
 # --- esecuzione di JPF --------------------------------------------------
 # I flag --add-exports/--add-opens servono ai "native peer" di JPF che, su

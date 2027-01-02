@@ -1,6 +1,6 @@
-package sisco.ass02.n_body_seq.model;
+package sisco.ass02.model;
 
-import sisco.ass02.n_body_seq.exceptions.InfiniteForceException;
+import sisco.ass02.model.exceptions.InfiniteForceException;
 
 public class Body {
     

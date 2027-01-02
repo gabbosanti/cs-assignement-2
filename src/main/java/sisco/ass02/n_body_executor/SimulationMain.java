@@ -1,6 +1,6 @@
-package sisco.ass02.n_body_seq;
+package sisco.ass02.n_body_executor;
 
-import sisco.ass02.n_body_seq.controller.NBodySimulationExecutor;
+import sisco.ass02.n_body_executor.controller.NBodySimulationExecutor;
 //import sisco.ass02.n_body_seq.controller.NBodySimulationSequential;
 
 public class SimulationMain {

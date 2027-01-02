@@ -94,9 +94,9 @@ Le versioni sono tre:
 
 | Versione | Componenti attivi | Coordinamento | Package (in `sisco.ass02`) |
 |---|---|---|---|
-| Multithreaded | thread creati dal programma | monitor `Barrier` | `n_body_par` |
-| Task-based | thread di un pool | `invokeAll` dell'Executor | `n_body_seq.controller` |
-| Con GUI | come la multithreaded, più il thread della GUI | monitor `Barrier` e `Controller` | `n_body_par` |
+| Multithreaded | thread creati dal programma | monitor `Barrier` | `n_body_monitor` |
+| Task-based | thread di un pool | `invokeAll` dell'Executor | `n_body_executor` |
+| Con GUI | come la multithreaded, più il thread della GUI | monitor `Barrier` e `Controller` | `n_body_monitor` |
 
 ### 2.1 Versione multithreaded: struttura
 
@@ -198,7 +198,7 @@ flowchart LR
     V -->|aggiornamento| EDT
 ```
 
-**Comandi.** La simulazione parte all'avvio del programma. Poi si può sospendere e riprendere, eseguire un solo step o fermare definitivamente. I comandi hanno effetto solo **tra uno step e l'altro**, quindi lo stato mostrato è sempre completo.
+**Comandi.** La GUI si attiva avviando `SimulationMain` con l'opzione `--gui`; la simulazione parte subito. Poi si può sospendere e riprendere, eseguire un solo step o fermare definitivamente. I comandi hanno effetto solo **tra uno step e l'altro**, quindi lo stato mostrato è sempre completo.
 
 - L'ultimo worker che arriva a `stepStarted` chiama `awaitNextStep()`. Se la simulazione è in pausa aspetta lì, e con lui tutti gli altri.
 - La decisione di proseguire o terminare viene presa una volta sola per step e letta da tutti. Così, se arriva uno stop, nessun worker prosegue da solo restando bloccato su una barriera.

@@ -1,8 +1,8 @@
 package sisco.ass02.benchmark;
 
-import sisco.ass02.n_body_par.Master;
+import sisco.ass02.n_body_monitor.Master;
 import sisco.ass02.n_body_seq.controller.NBodySimulationSequential;
-import sisco.ass02.n_body_seq.model.Body;
+import sisco.ass02.model.Body;
 
 import java.util.ArrayList;
 import java.util.Arrays;

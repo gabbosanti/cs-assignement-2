@@ -106,7 +106,7 @@ error #1: gov.nasa.jpf.vm.NoUncaughtExceptionsProperty
 
 Questo mostra che le proprietà non sono verificate "a vuoto": senza la barriera l'errore emerge, con la barriera no.
 
-**Prova sul programma completo.** Lo stesso esperimento è stato fatto sul programma completo (`n_body_par.SimulationMain` con 2 corpi, 2 step e 2 worker, circa 38 000 stati):
+**Prova sul programma completo.** Lo stesso esperimento è stato fatto sul programma completo (`n_body_monitor.SimulationMain` con 2 corpi, 2 step e 2 worker, circa 38 000 stati):
 - la versione corretta non dà errori;
 - senza la barriera di fase A il `PreciseRaceDetector` segnala `race for field ...P2d`, cioè la posizione scritta in fase B mentre un altro worker la legge in fase A.
 

@@ -1,6 +1,6 @@
-package sisco.ass02.n_body_par;
+package sisco.ass02.n_body_monitor;
 
-import sisco.ass02.n_body_seq.model.Body;
+import sisco.ass02.model.Body;
 
 import java.util.Collections;
 import java.util.List;

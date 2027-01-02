@@ -1,6 +1,6 @@
-package sisco.ass02.n_body_seq.model;
+package sisco.ass02.model;
 
-import sisco.ass02.n_body_seq.exceptions.NullVectorException;
+import sisco.ass02.model.exceptions.NullVectorException;
 
 /**
  * 

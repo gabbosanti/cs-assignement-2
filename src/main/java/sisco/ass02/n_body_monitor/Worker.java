@@ -1,11 +1,11 @@
-package sisco.ass02.n_body_par;
+package sisco.ass02.n_body_monitor;
 
 import java.util.List;
 
-import sisco.ass02.n_body_par.sync.Barrier;
-import sisco.ass02.n_body_par.sync.Controller;
-import sisco.ass02.n_body_seq.model.Body;
-import sisco.ass02.n_body_seq.model.V2d;
+import sisco.ass02.n_body_monitor.sync.Barrier;
+import sisco.ass02.n_body_monitor.sync.Controller;
+import sisco.ass02.model.Body;
+import sisco.ass02.model.V2d;
 
 /**
  * Thread di calcolo: esegue le fasi A e B su una partizione contigua di corpi

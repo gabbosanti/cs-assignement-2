@@ -1,4 +1,4 @@
-package sisco.ass02.n_body_seq.exceptions;
+package sisco.ass02.model.exceptions;
 
 public class NullVectorException extends Exception {
 

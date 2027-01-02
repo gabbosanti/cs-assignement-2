@@ -1,4 +1,4 @@
-package sisco.ass02.n_body_par.sync;
+package sisco.ass02.n_body_monitor.sync;
 
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;

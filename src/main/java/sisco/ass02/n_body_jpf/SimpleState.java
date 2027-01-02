@@ -3,7 +3,7 @@ package sisco.ass02.n_body_jpf;
 /**
  * Stato condiviso della versione semplificata per JPF.
  *
- * Stessa struttura di n_body_par.SimulationState, ma i corpi sono ridotti a
+ * Stessa struttura di n_body_monitor.SimulationState, ma i corpi sono ridotti a
  * due array di interi (posizione e velocità, monodimensionali) e il tempo
  * virtuale a un contatore di step. Gli interi tengono piccolo lo spazio degli
  * stati di JPF (niente oggetti V2d/P2d allocati a ogni calcolo) e rendono

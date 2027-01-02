@@ -1,12 +1,12 @@
 package sisco.ass02.n_body_jpf;
 
-import sisco.ass02.n_body_par.sync.Barrier;
+import sisco.ass02.n_body_monitor.sync.Barrier;
 
 /**
  * Versione semplificata della simulazione concorrente, da verificare con
  * Java PathFinder (README: "JPF applied with a simplified version of the program").
  *
- * Cosa resta uguale a n_body_par:
+ * Cosa resta uguale a n_body_monitor:
  * <ul>
  *   <li>architettura master-workers: questo main fa da Master (stato,
  *       partizione a blocchi k*N/K, barriere, start e join);</li>

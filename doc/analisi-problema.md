@@ -54,7 +54,7 @@ Il riuso dei thread tra gli step (invece di crearli/distruggerli a ogni iterazio
 
 ## 8. Progetto della soluzione (master-workers + monitor)
 
-Sintesi delle scelte di progetto, implementate nel package `sisco.ass02.n_body_par`. La logica fisica di `Body` (forza, velocità, posizione) è riusata senza modifiche.
+Sintesi delle scelte di progetto, implementate nel package `sisco.ass02.n_body_monitor`. La logica fisica di `Body` (forza, velocità, posizione) è riusata senza modifiche.
 
 **Stato condiviso — `SimulationState`.** Contiene la lista fissa degli `N` corpi, `dt` e il tempo virtuale `vt`. Non è sincronizzato: ogni worker legge tutti i corpi ma scrive solo quelli della propria partizione, e la disciplina a fasi delle barriere rende sicuri gli accessi.
 

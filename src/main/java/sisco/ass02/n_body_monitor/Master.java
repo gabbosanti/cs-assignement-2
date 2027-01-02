@@ -1,15 +1,15 @@
-package sisco.ass02.n_body_par;
+package sisco.ass02.n_body_monitor;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import sisco.ass02.n_body_par.sync.Barrier;
-import sisco.ass02.n_body_par.sync.Controller;
-import sisco.ass02.n_body_seq.model.Body;
-import sisco.ass02.n_body_seq.model.P2d;
-import sisco.ass02.n_body_seq.model.V2d;
-import sisco.ass02.n_body_seq.view.SimulationView;
+import sisco.ass02.n_body_monitor.sync.Barrier;
+import sisco.ass02.n_body_monitor.sync.Controller;
+import sisco.ass02.model.Body;
+import sisco.ass02.model.P2d;
+import sisco.ass02.model.V2d;
+import sisco.ass02.view.SimulationView;
 
 /**
  * Coordinatore della simulazione: inizializza lo stato, divide i corpi tra

@@ -1,8 +1,8 @@
-package sisco.ass02.n_body_seq.view;
+package sisco.ass02.view;
 
-import sisco.ass02.n_body_seq.model.Body;
-import sisco.ass02.n_body_seq.model.P2d;
-import sisco.ass02.n_body_par.sync.Controller;
+import sisco.ass02.model.Body;
+import sisco.ass02.model.P2d;
+import sisco.ass02.n_body_monitor.sync.Controller;
 
 import java.awt.BorderLayout;
 import java.awt.Graphics;

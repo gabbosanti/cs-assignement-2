@@ -1,7 +1,7 @@
 package sisco.ass02.n_body_seq;
 
 import sisco.ass02.n_body_seq.controller.NBodySimulationSequential;
-import sisco.ass02.n_body_seq.view.SimulationView;
+import sisco.ass02.view.SimulationView;
 
 /**
  *
